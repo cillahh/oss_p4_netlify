@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script>
+        window.onload = function () {
+            const myP = document.getElementById('p');
+            const first = window.localStorage.getItem('firstVisit');
+            if (!first) {
+                alert('환영합니다. 첫 방문하셨네요!');
+                window.localStorage.setItem('firstVisit', 'true');
+                console.log(window.location.pathname);
+                // myP.innerText = '첫 방문자';
+            } else {
+                console.log(window.location.pathname);
+                // myP.innerText = '기존 방문자';
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <h1>Lab2 : 웹사이트 첫 방문자 환영 메시지</h1>
+    <p id="p"></p>
+
+</body>
+
+</html>

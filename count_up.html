@@ -16,17 +16,38 @@
                 interval = setInterval(function(){
                     second++;
                     timer.innerText = second;
+                    timer.style.color = 'red';
                 },1000);
             });
 
             stop.addEventListener('click',function(){
+                timer.style.color = 'black';
                 clearInterval(interval);
+                
             })
         }
     </script>
+    <style>
+        p {
+            width: 200px;
+            height: 80px;
+            background-color: antiquewhite;
+            align-content: center;
+            text-align: center;
+        }
+        div {
+            width: 200px;
+            display: flex;
+            justify-content: space-around;
+        }
+        button {
+            width: 70px;
+            height: 20px;
+        }
+    </style>
 </head>
 <body>
-    <p id="timer"></p>
+    <p id="timer">0</p>
     <div>
         <button id="start">시작</button>
         <button id="stop">중지</button>

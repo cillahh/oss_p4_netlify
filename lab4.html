@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab4 : My Todo List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .flex-container {
+            display: flex;
+            gap: 20px;
+        }
+
+        .flex-item {
+            flex: 1;
+            padding: 15px;
+            background-color: #fdf5e6;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .todo-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .todo-item {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .todo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .todo-title {
+            font-weight: bold;
+        }
+
+        .todo-meta {
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .actions button {
+            margin-left: 5px;
+            padding: 3px 6px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .actions button.edit {
+            background-color: #87cefa;
+        }
+
+        .actions button.delete {
+            background-color: #f08080;
+        }
+
+        .actions button.complete {
+            background-color: #90ee90;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 6px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button.add {
+            width: 100%;
+            padding: 8px;
+            margin-top: 10px;
+            background-color: #ffa500;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        #toggle {
+            cursor: pointer;
+        }
+    </style>
+    <script>
+        const API_URL = "http://localhost:3000/todos";
+        window.onload = () => {
+            fetchTodos();
+            const addBtn = document.getElementById("addBtn");
+            const todoList = document.getElementById("todoList");
+            const newTodoInput = document.getElementById("newTodo");
+            const deadlineInput = document.getElementById("deadline");
+            const categorySelect = document.getElementById("category");
+
+            addBtn.addEventListener('click',addTodo);
+
+        }
+
+        //불러오기
+        function fetchTodos() {
+            fetch(API_URL)
+                .then(res => res.json())
+                .then(data => {
+                    const todoList = document.getElementById("todoList");
+                    todoList.innerHTML = "";
+                    data.forEach(todo => {
+                        const li = document.createElement("li");
+                        li.innerHTML = `
+                        <div class="todo-item">
+                            <div class="todo-header">
+                                <span id=toggle onclick="toggle(${todo.id},${todo.completed})"> ${todo.completed ? "✅" : "☑️"}
+        
+                                    ${todo.title}
+                                </span>
+                                <div class="actions">
+                                <button class="edit" onclick="editTodo(${todo.id}, '${todo.title}', '${todo.deadline || ""}', '${todo.category || ""}')">수정</button>
+                                <button class="delete" onclick="deleteTodo(${todo.id})">삭제</button>
+                                </div>
+                            </div>
+                            <div class="todo-meta">
+                                ⏰ ${todo.deadline || "없음"} | 🏷️ ${todo.category || "없음"} | ⭐️ 중요도 : ${todo.importance || 없음}
+                            </div>
+                            </div>
+                        `;
+                        todoList.appendChild(li);
+                    });
+
+                })
+
+        }
+
+        //추가
+        function addTodo() {
+            const title = document.getElementById("title").value;
+            const deadline = document.getElementById("deadline").value;
+            const category = document.getElementById("category").value;
+            const importance = document.getElementById("importance").value;
+
+            if(!title) return alert("할 일을 입력하세요!");
+
+            fetch(API_URL,{
+                method: "POST",
+                headers : {"Content-Type":"application/json"},
+                body : JSON.stringify({id:`${Date.now()}`,title,deadline,category,importance,completed:false})
+
+            });
+
+            title="";
+            deadline="";
+            category="";
+            importance="";
+            fetchTodos();
+
+        }
+
+        //완료(수정)
+        function toggle(id, complete) {
+            fetch(API_URL + "/" + id, {
+                method: "PATCH",
+                // headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ completed: !complete })
+            }).then(fetchTodos);
+        }
+
+
+        //삭제
+        function deleteTodo(id) {
+            fetch(API_URL + '/' + id, { method: "DELETE" })
+                .then(fetchTodos);
+        }
+
+    </script>
+</head>
+
+<body>
+    <h1>Lab4 : My Todo List</h1>
+    <div class="flex-container">
+        <!-- 왼쪽 -->
+        <div class="flex-item">
+            <h2>📋 Todo List</h2>
+            <ul class="todo-list" id="todoList">
+                <!--
+                <li class="todo-item">
+                    <div class="todo-header">
+                        <span class="todo-title">샘플 할 일</span>
+                        <div class="actions">
+                            <button class="edit">수정</button>
+                            <button class="delete">삭제</button>
+                        </div>
+                    </div>
+                    <div class="todo-meta">
+                        ⏰ 2025-10-01 | 🏷️ 과제 | ⭐ 중요도: 높음
+                    </div>
+                </li>
+                -->
+            </ul>
+        </div>
+
+        <!-- 오른쪽 -->
+        <div class="flex-item">
+            <h2>➕ 할 일 추가하기</h2>
+            <div class="form-group">
+                <label for="title">할 일</label>
+                <input id="title" type="text" placeholder="할 일을 입력하세요.">
+            </div>
+            <div class="form-group">
+                <label for="deadline">마감 기한</label>
+                <input id="deadline" type="date">
+            </div>
+            <div class="form-group">
+                <label for="category">카테고리</label>
+                <select id="category">
+                    <option value="">카테고리 선택</option>
+                    <option value="과제">과제</option>
+                    <option value="운동">운동</option>
+                    <option value="취미">취미</option>
+                    <option value="기타">기타</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="importance">중요도</label>
+                <select id="importance">
+                    <option value="">선택</option>
+                    <option value="높음">높음</option>
+                    <option value="보통">보통</option>
+                    <option value="낮음">낮음</option>
+                </select>
+            </div>
+            <button class="add" id="addBtn">추가</button>
+        </div>
+    </div>
+</body>
+
+</html>
